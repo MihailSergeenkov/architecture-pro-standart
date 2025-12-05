@@ -1,0 +1,20 @@
+@startuml Context
+
+title Standart Online Debet Context Diagram
+
+!include ../C4/C4_Context.puml
+
+Person(User, "Клиент", "Клиент банка")
+
+System_Ext(ServiceSMS, "SMS Провайдер")
+
+System(StandartBank, "Bank Standart") {
+  System(InternetBank, "Интернет-банк")
+  System(Web, "Сайт")
+  Person(CallCenterEmployee, "Сотрудник кол-центра")
+  Person(DebetEmployee, "Сотрудник бек-офиса")
+}
+
+Rel(User, StandartBank, "Подача заявки на вклад/Открытие вклада")
+Rel(StandartBank, ServiceSMS, "Отправка СМС")
+@enduml 

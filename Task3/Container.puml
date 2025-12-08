@@ -1,0 +1,55 @@
+@startuml Container
+
+title Standart Online Debet Container Diagram
+
+!include ../C4/C4_Context.puml
+!include ../C4/C4_Container.puml
+
+Person(User, "Клиент", "Клиент банка")
+
+System_Ext(ServiceSMS, "SMS Провайдер")
+
+System_Boundary(StandartBank, "Bank Standart") {
+  Person(CallCenterEmployee, "Сотрудник кол-центра")
+  Person(DebetEmployee, "Сотрудник бек-офиса")
+
+  Container(InternetBankWeb, "WEB интернет-банка")
+  Container(Backend, "Backend")
+  ContainerDb(ibDb, "БД Интернет-банк")
+
+  System(Web, "Сайт")
+
+  Container(abs, "АБС")
+  ContainerDb(absDb, "БД АБС")
+
+  Container(callCenterCRM, "CRM кол-центра")
+
+  Container(smsGateway, "Шлюз СМС")
+
+  ContainerQueue(kafka, "Kafka")
+  Container(kafkaConsumer, "Kafka Consumer по дебетовым заявкам")
+
+  Container(DebetStavki, "Микросервис дебетовых ставок")
+}
+
+Rel(User, InternetBankWeb, "Использует систему")
+Rel(User, Web, "Использует систему")
+
+Rel(InternetBankWeb, Backend, "Бекенд интернет-банка")
+Rel(Backend, ibDb, "Чтение/запись")
+Rel(Backend, kafka, "Отправка событий по заявкам на вклад")
+Rel(kafkaConsumer, kafka, "Получение событий по заявкам на вклад")
+Rel(kafkaConsumer, absDb, "Создание заявок в БД")
+
+Rel(Web, callCenterCRM, "Отправка дебетовой заявки")
+Rel(CallCenterEmployee, callCenterCRM, "Обработка дебетовой заявки")
+Rel(callCenterCRM, kafka, "Отправка дебетовой заявки в Kafka")
+
+Rel(DebetEmployee, abs, "Обработка дебетовой заявки")
+Rel(abs, smsGateway, "Отправка уведомления клиенту")
+Rel(abs, absDb, "Чтение/запись")
+Rel(smsGateway, ServiceSMS, "Отправка уведомления клиенту")
+
+Rel(Web, DebetStavki, "Получить текущие ставки по вкладам")
+Rel(DebetStavki, absDb, "Получить текущие ставки по вкладам")
+@enduml 

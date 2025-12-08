@@ -1,0 +1,73 @@
+@startuml Container
+
+title Standart Online Credit Container Diagram
+
+!include ../C4/C4_Context.puml
+!include ../C4/C4_Container.puml
+
+Person(User, "Клиент", "Клиент банка")
+
+System_Ext(ServiceSMS, "SMS Провайдер")
+System_Ext(CreditService, "Кредитное бюро")
+
+System_Boundary(StandartBank, "Bank Standart") {
+  Person(OfficeEmployee, "Сотрудник фронт-офиса")
+  Person(CreditEmployee, "Сотрудник бек-офиса")
+
+  Container(InternetBankWeb, "WEB интернет-банка")
+  Container(Backend, "Backend")
+  ContainerDb(ibDb, "БД Интернет-банк")
+
+  System(Web, "Сайт")
+
+  Container(abs, "АБС")
+  ContainerDb(absDb, "БД АБС")
+
+  Container(CreditConveer, "Кредитный конвеер")
+  Container(CreditScoring, "Кредитный скоринг")
+
+  Container(smsGateway, "Шлюз СМС")
+
+  Container(Scheduller, "Шедуллер скоринга клиента")
+  ContainerQueue(kafka, "Kafka")
+  Container(kafkaConsumer, "Kafka Consumer по кредитным заявкам")
+
+  Container(CreditOrders, "Микросервис кредитных заявок")
+}
+
+Rel(User, InternetBankWeb, "Использует систему")
+Rel(User, Web, "Использует систему")
+
+Rel(User, OfficeEmployee, "Подтверждение личности")
+
+Rel(InternetBankWeb, Backend, "Бекенд интернет-банка")
+Rel(Backend, ibDb, "Чтение/запись")
+Rel(Backend, CreditOrders, "Создание заявки")
+
+Rel(Web, CreditOrders, "Создание заявки на кредит от новых пользователей")
+
+Rel(Scheduller, absDb, "Получения клиентов")
+Rel(Scheduller, CreditScoring, "Запросы на предодобрение")
+Rel(CreditScoring, CreditService, "Запрос в бюро кредитных историй")
+Rel(Backend, Scheduller, "Получение предобренного предложения по клиенту")
+
+Rel(CreditEmployee, CreditConveer, "Обработка кредитной заявки")
+
+Rel(CreditConveer, CreditScoring, "Скоринг по кредитной заявки")
+Rel(CreditConveer, abs, "Получение данных по платежам")
+Rel(CreditConveer, absDb, "Получение данных по заявкам раз в сутки")
+
+Rel(OfficeEmployee, abs, "Обработка кредитной заявки")
+
+Rel(Backend, smsGateway, "Отправка подтверждения клиенту")
+Rel(Web, smsGateway, "Отправка уведомления клиенту")
+Rel(abs, smsGateway, "Отправка уведомления клиенту")
+Rel(abs, absDb, "Чтение/запись")
+Rel(smsGateway, ServiceSMS, "Отправка уведомления клиенту")
+
+Rel(CreditOrders, CreditConveer, "Моментальная отправка заявки в конвейер")
+Rel(CreditOrders, CreditService, "Быстрая проверка клиента")
+Rel(CreditOrders, kafka, "Отправка кредитной заявки в Kafka")
+Rel(kafkaConsumer, kafka, "Получение событий по заявкам на кредит")
+Rel(kafkaConsumer, absDb, "Создание заявок в БД")
+@enduml 

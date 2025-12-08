@@ -28,6 +28,8 @@ System_Boundary(StandartBank, "Bank Standart") {
 
   ContainerQueue(kafka, "Kafka")
   Container(kafkaConsumer, "Kafka Consumer по дебетовым заявкам")
+
+  Container(DebetStavki, "Микросервис дебетовых ставок")
 }
 
 Rel(User, InternetBankWeb, "Использует систему")
@@ -47,4 +49,7 @@ Rel(DebetEmployee, abs, "Обработка дебетовой заявки")
 Rel(abs, smsGateway, "Отправка уведомления клиенту")
 Rel(abs, absDb, "Чтение/запись")
 Rel(smsGateway, ServiceSMS, "Отправка уведомления клиенту")
+
+Rel(Web, DebetStavki, "Получить текущие ставки по вкладам")
+Rel(DebetStavki, absDb, "Получить текущие ставки по вкладам")
 @enduml 

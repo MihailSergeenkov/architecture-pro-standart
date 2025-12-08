@@ -30,7 +30,7 @@ System_Boundary(StandartBank, "Bank Standart") {
   ContainerQueue(kafka, "Kafka")
   Container(kafkaConsumer, "Kafka Consumer по дебетовым заявкам")
 
-  Container(absDbToSFTP, "Перекладчик ставок из БД АБС в SFTP")
+  Container(DebetStavki, "Микросервис дебетовых ставок")
   Container(SFTP, "SFTP")
 }
 
@@ -52,9 +52,11 @@ Rel(abs, smsGateway, "Отправка уведомления клиенту")
 Rel(abs, absDb, "Чтение/запись")
 Rel(smsGateway, ServiceSMS, "Отправка уведомления клиенту")
 
-Rel(absDbToSFTP, absDb, "Получить ставки по депозитам")
-Rel(absDbToSFTP, SFTP, "Положить ставки по депозитам")
+Rel(DebetStavki, SFTP, "Положить ставки по депозитам")
 
 Rel(CallCenterEmployee, SFTP, "Просмотреть ставки по депозитам")
 Rel(PCallCenterEmployee, SFTP, "Просмотреть ставки по депозитам")
+
+Rel(Web, DebetStavki, "Получить текущие ставки по вкладам")
+Rel(DebetStavki, absDb, "Получить текущие ставки по вкладам")
 @enduml 

@@ -7,6 +7,7 @@ title Standart Online Credit Context Diagram
 Person(User, "Клиент", "Клиент банка")
 
 System_Ext(ServiceSMS, "SMS Провайдер")
+System_Ext(CreditService, "Кредитное бюро")
 
 System(StandartBank, "Bank Standart") {
   System(InternetBank, "Интернет-банк")
@@ -17,4 +18,5 @@ System(StandartBank, "Bank Standart") {
 
 Rel(User, StandartBank, "Подача заявки на крелит/Просмотр информации о кредитах/Получение кредита")
 Rel(StandartBank, ServiceSMS, "Отправка СМС")
+Rel(StandartBank, CreditService, "Проверка клиента")
 @enduml 
